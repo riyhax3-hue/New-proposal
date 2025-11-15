@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>I Love You Animation Card</title>
+    <style>
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background-color: #fce4ec; /* Light pink background */
+            overflow: hidden;
+            font-family: 'Arial', sans-serif;
+        }
+
+        .container {
+            text-align: center;
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* --- Rabbit and Text Styling --- */
+        .rabbit-container {
+            position: absolute;
+            bottom: 10%; /* Starting position at the bottom */
+            left: -100px; /* Start off-screen to the left */
+            font-size: 5em;
+            cursor: pointer;
+            transition: transform 3s linear; /* Animation for walking */
+            z-index: 10;
+        }
+        
+        .rabbit-container.center {
+            left: 50%;
+            transform: translateX(-50%); /* Center the rabbit */
+        }
+        
+        .rabbit {
+            display: inline-block;
+            animation: hop 0.5s infinite alternate; /* Simple hopping effect */
+        }
+        
+        @keyframes hop {
+            from { transform: translateY(0); }
+            to { transform: translateY(-10px); }
+        }
+
+        .rose {
+            font-size: 0.5em;
+            position: absolute;
+            top: 65%;
+            left: 50%;
+            transform: translateX(-50%) rotate(15deg);
+            opacity: 0;
+            transition: opacity 1s;
+        }
+        
+        .rabbit-container.show-rose .rose {
+            opacity: 1;
+        }
+
+        .click-me {
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.3em;
+            background-color: #fff3e0;
+            padding: 5px 10px;
+            border-radius: 15px;
+            border: 2px solid #ff7043;
+            color: #d84315;
+            opacity: 0;
+            transition: opacity 0.5s;
+        }
+        
+        /* --- Message Box Styling --- */
+        .message-box {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            padding: 20px 40px;
+            background-color: #ffffff;
+            border: 5px solid #ff4081;
+            border-radius: 20px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+            font-size: 1.5em;
+            color: #4a148c;
+            opacity: 0;
+            transition: opacity 0.5s, transform 0.5s;
+            z-index: 20;
+            text-align: center;
+            min-width: 300px;
+        }
+
+        .message-box.show {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        /* --- Buttons Styling --- */
+        .action-buttons {
+            display: flex;
+            gap: 30px;
+            margin-top: 20px;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 1s;
+        }
+        
+        .action-buttons.show {
+            opacity: 1;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 25px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-accept {
+            background-color: #4caf50; /* Green */
+            color: white;
+        }
+
+        .btn-reject {
+            background-color: #f44336; /* Red */
+            color: white;
+        }
+        
+        /* --- Final Message Styling --- */
+        .final-message {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.5);
+            font-size: 3em;
+            font-weight: bold;
+            color: #ff4081;
+            opacity: 0;
+            transition: all 1s ease-in-out;
+            z-index: 30;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .final-message.show {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1);
+        }
+        
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="rabbit-container" id="rabbitContainer">
+            <span class="rabbit">🐰</span>
+            <span class="rose">🌹</span> <span class="click-me" id="clickMeText">Click Me!</span>
+        </div>
+        
+        <div class="message-box" id="messageBox">
+            <p id="messageText"></p>
+            <div class="action-buttons" id="actionButtons">
+                <button class="btn btn-accept" onclick="handleResponse('yes')">Yes! Accept You</button>
+                <button class="btn btn-reject" onclick="handleResponse('sorry')">Sorry! 💔</button>
+            </div>
+        </div>
+        
+        <div class="final-message" id="finalMessage"></div>
+    </div>
+
+    <script>
+        const rabbitContainer = document.getElementById('rabbitContainer');
+        const clickMeText = document.getElementById('clickMeText');
+        const messageBox = document.getElementById('messageBox');
+        const messageText = document.getElementById('messageText');
+        const actionButtons = document.getElementById('actionButtons');
+        const finalMessage = document.getElementById('finalMessage');
+        const messages = [
+            "Do you know?",
+            "Who is the most beautiful person to me?",
+            "It's You!",
+            "And I love you."
+        ];
+        const displayDuration = 3000; // 3 seconds in milliseconds
+
+        // Step 1: Rabbit walks onto the screen
+        function startWalkAnimation() {
+            setTimeout(() => {
+                rabbitContainer.style.transition = 'left 5s linear, transform 5s linear'; // Slower walk
+                rabbitContainer.style.left = '50%';
+                rabbitContainer.style.transform = 'translateX(-50%)';
+                
+                // After the walk is complete (5 seconds)
+                setTimeout(() => {
+                    rabbitContainer.classList.remove('center');
+                    rabbitContainer.style.transition = ''; // Reset transition for click effect
+                    rabbitContainer.classList.add('show-rose'); // Show the rose
+                    clickMeText.style.opacity = '1'; // Show "Click Me!"
+                    rabbitContainer.onclick = startMessageSequence; // Enable click
+                }, 5000); 
+            }, 100);
+        }
+
+        // Step 2: Start the message sequence
+        function startMessageSequence() {
+            rabbitContainer.onclick = null; // Disable further clicks
+            clickMeText.style.opacity = '0'; // Hide "Click Me!"
+            rabbitContainer.querySelector('.rabbit').style.animation = 'none'; // Stop hopping
+            let messageIndex = 0;
+            
+            function showNextMessage() {
+                if (messageIndex < messages.length) {
+                    messageText.textContent = messages[messageIndex];
+                    messageBox.classList.add('show');
+                    
+                    setTimeout(() => {
+                        messageBox.classList.remove('show');
+                        messageIndex++;
+                        
+                        setTimeout(showNextMessage, 500); // Small delay between hiding and showing next message
+                    }, displayDuration);
+                } else {
+                    // Step 3: Show the final buttons
+                    setTimeout(() => {
+                        messageText.textContent = "Will you be my Valentine?";
+                        messageBox.classList.add('show');
+                        actionButtons.classList.add('show');
+                    }, 500);
+                }
+            }
+            
+            showNextMessage();
+        }
+
+        // Step 4: Handle Accept/Reject
+        function handleResponse(response) {
+            messageBox.classList.remove('show');
+            actionButtons.classList.remove('show');
+            
+            setTimeout(() => {
+                if (response === 'yes') {
+                    finalMessage.textContent = "CONGRATULATIONS! ❤️";
+                    finalMessage.style.color = '#ff4081';
+                } else {
+                    finalMessage.textContent = "Thanks 💔";
+                    finalMessage.style.color = '#757575';
+                }
+                
+                finalMessage.classList.add('show');
+            }, 500);
+        }
+
+        // Initialize the animation when the page loads
+        window.onload = startWalkAnimation;
+    </script>
+
+</body>
+</html>
